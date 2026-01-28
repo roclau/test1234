@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>艺术培训模拟 - 经营数据诊断</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .diagnosis-container {
+            padding-bottom: 30px;
+        }
+
+        .diagnosis-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagnosis-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .diagnosis-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .diagnosis-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .diagnosis-row:last-child {
+            border-bottom: none;
+        }
+
+        .diagnosis-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .diagnosis-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-healthy {
+            background: rgba(0, 255, 136, 0.1);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .status-warning {
+            background: rgba(255, 166, 0, 0.1);
+            color: #ffa600;
+            border: 1px solid rgba(255, 166, 0, 0.2);
+        }
+
+        .status-danger {
+            background: rgba(255, 77, 77, 0.1);
+            color: #ff4d4d;
+            border: 1px solid rgba(255, 77, 77, 0.2);
+        }
+
+        .target-card {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.1) 0%, rgba(0, 206, 201, 0.1) 100%);
+            border: 1px solid rgba(108, 92, 231, 0.2);
+        }
+
+        .target-card::before {
+            background: var(--secondary);
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="base_metrics.html"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营数据诊断</h1>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="diagnosis-container">
+                <!-- 盈亏平衡分析 -->
+                <div class="diagnosis-card">
+                    <div class="diagnosis-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 2v20M2 12h20" />
+                        </svg>
+                        盈亏平衡分析
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">盈亏平衡点学员总量</span>
+                        <span class="diagnosis-value" id="val-C26">-- 人</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">盈亏平衡点月收入</span>
+                        <span class="diagnosis-value" id="val-C29">-- 元</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">盈亏平衡点周总课消</span>
+                        <span class="diagnosis-value" id="val-C28">-- 节</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">最低班级出勤人数</span>
+                        <span class="diagnosis-value" id="val-C27">-- 人/班</span>
+                    </div>
+                </div>
+
+                <!-- 经营现状诊断 -->
+                <div class="diagnosis-card">
+                    <div class="diagnosis-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                        </svg>
+                        经营及定价诊断
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">目前人数下最低单价</span>
+                        <span class="diagnosis-value" id="val-C25">-- 元</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">目前经营状态诊断</span>
+                        <span class="status-badge" id="val-C30">--</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">本年是否达到目标利润率</span>
+                        <span class="status-badge" id="val-C34">--</span>
+                    </div>
+                </div>
+
+                <!-- 目标利润演练 -->
+                <div class="diagnosis-card target-card">
+                    <div class="diagnosis-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <circle cx="12" cy="12" r="6" />
+                            <circle cx="12" cy="12" r="2" />
+                        </svg>
+                        目标利润率达成演练
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">实现目标利润所需生量</span>
+                        <span class="diagnosis-value" id="val-C31">-- 人</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">目标利润率对应月收入</span>
+                        <span class="diagnosis-value" id="val-C32">-- 元</span>
+                    </div>
+                    <div class="diagnosis-row">
+                        <span class="diagnosis-label">目标利润率对应月利润</span>
+                        <span class="diagnosis-value" id="val-C33">-- 元</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="optimizeBtn" class="primary-btn">
+                数据优化建议
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/data-base.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const diag = CalculationEngine.calculateDiagnosisMetrics();
+
+            // Format and Set Values
+            document.getElementById('val-C26').textContent = `${diag.C26} 人`;
+            document.getElementById('val-C29').textContent = `${Math.round(diag.C29).toLocaleString()} 元`;
+            document.getElementById('val-C28').textContent = `${diag.C28} 节`;
+            document.getElementById('val-C27').textContent = `${diag.C27} 人/班`;
+            document.getElementById('val-C25').textContent = `${diag.C25.toFixed(1)} 元`;
+
+            // Status Badge: C30
+            const c30El = document.getElementById('val-C30');
+            c30El.textContent = diag.C30;
+            c30El.classList.add(diag.C30 === "健康" ? 'status-healthy' : 'status-warning');
+
+            // Achievement Badge: C34
+            const c34El = document.getElementById('val-C34');
+            c34El.textContent = diag.C34 === "是" ? "已达成目标" : "未达成目标";
+            c34El.classList.add(diag.C34 === "是" ? 'status-healthy' : 'status-danger');
+
+            // Target Values
+            document.getElementById('val-C31').textContent = `${diag.C31 === Infinity ? '无法达成' : diag.C31 + ' 人'}`;
+            document.getElementById('val-C32').textContent = `${Math.round(diag.C32).toLocaleString()} 元`;
+            document.getElementById('val-C33').textContent = `${Math.round(diag.C33).toLocaleString()} 元`;
+
+            document.getElementById('optimizeBtn').addEventListener('click', () => {
+                AILoader.show('strategy', () => {
+                    window.location.href = 'optimization.html';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>预计营收计划模型 - 核心参数</title>
+    <link rel="stylesheet" href="../model1/css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --accent: #00cec9;
+            --secondary: #a29bfe;
+            --bg-dark: #0a0b1e;
+            --bg-light: #161a3d;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-area-bottom));
+        }
+
+        /* Bg Gradients */
+        .bg-gradient-1 {
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 80%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.15) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .bg-gradient-2 {
+            position: fixed;
+            bottom: -5%;
+            left: -10%;
+            width: 70%;
+            height: 40%;
+            background: radial-gradient(circle, rgba(0, 206, 201, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        /* Header Styles */
+        .header {
+            padding: calc(20px + var(--safe-area-top)) 20px 20px;
+            background: rgba(10, 11, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .form-section {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--surface-border);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .section-header i {
+            width: 4px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .section-header h2 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* Input Grid */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-item.full-width {
+            grid-column: span 2;
+        }
+
+        .label-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .excel-ref {
+            font-size: 10px;
+            color: var(--accent);
+            background: rgba(0, 206, 201, 0.1);
+            padding: 1px 4px;
+            border-radius: 4px;
+            opacity: 0.6;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(0, 206, 201, 0.1);
+        }
+
+        input[readonly] {
+            opacity: 0.7;
+            background: rgba(255, 255, 255, 0.02);
+            cursor: not-allowed;
+        }
+
+        .unit {
+            position: absolute;
+            right: 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        /* Bottom Action */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px calc(15px + var(--safe-area-bottom));
+            background: rgba(10, 11, 30, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--surface-border);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .btn {
+            flex: 1;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid var(--surface-border);
+            flex: 0.4;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Calculated Label */
+        .calc-hint {
+            color: var(--accent);
+            font-size: 11px;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="index.html" class="back-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </a>
+                    <h1 id="page-title">核心参数填写</h1>
+                </div>
+                <div id="type-badge"
+                    style="font-size: 11px; background: var(--primary); padding: 4px 10px; border-radius: 100px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Dance
+                </div>
+            </div>
+        </header>
+
+
+        <main class="content">
+            <form id="param-form">
+                <!-- Section 1: Venue & Investment -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i></i>
+                        <h2>场地与投资规模</h2>
+                    </div>
+                    <div class="input-grid">
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>教室面积</label>
+                                <span class="excel-ref" id="ref-roomArea">C7</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="roomArea" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">㎡</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>教室数量</label>
+                                <span class="excel-ref" id="ref-roomCount">C8</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="roomCount" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">间</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>其他区域面积</label>
+                                <span class="excel-ref" id="ref-otherArea">C9</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="otherArea" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">㎡</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>租金单价</label>
+                                <span class="excel-ref" id="ref-rentUnitPrice">E7</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="rentUnitPrice" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元/㎡</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>简装+设备</label>
+                                <span class="excel-ref" id="ref-renovation">E9</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="renovation" readonly>
+                                <span class="unit">元</span>
+                            </div>
+                            <div class="calc-hint">自动估算 (使用面积*1000)</div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>备用金</label>
+                                <span class="excel-ref" id="ref-reserve">E10</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="reserve" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>教学面积</label>
+                                <span class="excel-ref" id="ref-teachingArea">C6</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="teachingArea" readonly>
+                                <span class="unit">㎡</span>
+                            </div>
+                            <div class="calc-hint">自动计算</div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>使用面积</label>
+                                <span class="excel-ref" id="ref-usableArea">E6</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="usableArea" readonly>
+                                <span class="unit">㎡</span>
+                            </div>
+                            <div class="calc-hint">教学+其他区域</div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>房租(押2付3)</label>
+                                <span class="excel-ref" id="ref-rentUpfront">E8</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="rentUpfront" readonly>
+                                <span class="unit">元</span>
+                            </div>
+                            <div class="calc-hint">自动估算</div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>您的投资额</label>
+                                <span class="excel-ref" id="ref-investment">E11</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="investment" readonly>
+                                <span class="unit">元</span>
+                            </div>
+                            <div class="calc-hint">合计投资</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Teaching & Operations -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i></i>
+                        <h2>教学与运营参数</h2>
+                    </div>
+                    <div class="input-grid">
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>人均占用面积</label>
+                                <span class="excel-ref" id="ref-avgAreaPerStudent">C12</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="avgAreaPerStudent" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">㎡</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>班级满配人数</label>
+                                <span class="excel-ref" id="ref-classCapacity">C13</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="classCapacity" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">人</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>教师平均带班量</label>
+                                <span class="excel-ref" id="ref-avgClassLoad">C11</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="avgClassLoad" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">个</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>日常运营费用</label>
+                                <span class="excel-ref" id="ref-dailyOps">E13</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="dailyOps" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元/月</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Revenue & Cost -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i></i>
+                        <h2>收入与成本定价</h2>
+                    </div>
+                    <div class="input-grid">
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>课单价</label>
+                                <span class="excel-ref" id="ref-lessonPrice">C14</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="lessonPrice" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元/节</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>课时费</label>
+                                <span class="excel-ref" id="ref-lessonPayout">C15</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="lessonPayout" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元/节</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>提成推广比例</label>
+                                <span class="excel-ref" id="ref-commissionRatio">C16</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="commissionRatio" placeholder="0" step="0.01"
+                                    oninput="liveCalc()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>全职固定成本</label>
+                                <span class="excel-ref" id="ref-fixedCostPerTeacher">C17</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="fixedCostPerTeacher" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">元/人</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>套餐课时量</label>
+                                <span class="excel-ref" id="ref-packageLessons">C18</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="packageLessons" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">节</span>
+                            </div>
+                        </div>
+                        <div class="input-item">
+                            <div class="label-wrap">
+                                <label>学员周课时量</label>
+                                <span class="excel-ref" id="ref-weeklyLessons">C19</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="weeklyLessons" placeholder="0" oninput="liveCalc()">
+                                <span class="unit">节/周</span>
+                            </div>
+                        </div>
+                        <div class="input-item full-width">
+                            <div class="label-wrap">
+                                <label>目标利润率</label>
+                                <span class="excel-ref" id="ref-targetProfitRatio">C20</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="number" id="targetProfitRatio" placeholder="0" step="0.05"
+                                    oninput="liveCalc()">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+
+        <div class="bottom-bar">
+            <button class="btn btn-secondary" onclick="demoFill()">模拟数据</button>
+            <button class="btn btn-primary" onclick="proceedToResult()">开始模型测算</button>
+        </div>
+    </div>
+
+    <script src="../model1/js/ai-loader.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        let currentType = 'dance';
+
+        // Demo data for each type (from Excel mock values)
+        const demoData = {
+            dance: {
+                roomArea: 30, roomCount: 2, otherArea: 50, rentUnitPrice: 60, reserve: 30000,
+                avgAreaPerStudent: 4, avgClassLoad: 6, dailyOps: 5000,
+                lessonPrice: 120, lessonPayout: 90, commissionRatio: 0.08, fixedCostPerTeacher: 4000,
+                packageLessons: 30, weeklyLessons: 1, targetProfitRatio: 0.2
+            },
+            art: {
+                roomArea: 20, roomCount: 2, otherArea: 30, rentUnitPrice: 60, reserve: 30000,
+                avgAreaPerStudent: 2, avgClassLoad: 6, dailyOps: 3000,
+                lessonPrice: 120, lessonPayout: 90, commissionRatio: 0.08, fixedCostPerTeacher: 4000,
+                packageLessons: 20, weeklyLessons: 1, targetProfitRatio: 0.2
+            },
+            music: {
+                roomArea: 6, roomCount: 4, otherArea: 80, rentUnitPrice: 60, reserve: 30000,
+                avgAreaPerStudent: 1, classCapacity: 1, avgClassLoad: 1, dailyOps: 6000,
+                lessonPrice: 200, lessonPayout: 60, commissionRatio: 0.08, fixedCostPerTeacher: 3000,
+                packageLessons: 30, weeklyLessons: 1, targetProfitRatio: 0.2
+            }
+        };
+
+        function initPage() {
+            const type = localStorage.getItem('model3_type') || 'dance';
+            currentType = type;
+
+            const titles = {
+                dance: '舞蹈培训',
+                art: '美术主持',
+                music: '器乐培训'
+            };
+            document.getElementById('page-title').innerText = titles[type] + ' - 参数填写';
+
+            const badge = document.getElementById('type-badge');
+            badge.innerText = titles[type];
+            if (type === 'art') badge.style.background = 'var(--secondary)';
+            if (type === 'music') badge.style.background = 'var(--accent)';
+
+            // Update Excel refs based on type range
+            const startCol = type === 'dance' ? 'C' : (type === 'art' ? 'H' : 'M');
+            const startCol2 = type === 'dance' ? 'E' : (type === 'art' ? 'J' : 'O');
+
+            const refs = {
+                roomArea: 7, roomCount: 8, otherArea: 9, avgAreaPerStudent: 12, avgClassLoad: 11,
+                lessonPrice: 14, lessonPayout: 15, commissionRatio: 16, fixedCostPerTeacher: 17,
+                packageLessons: 18, weeklyLessons: 19, targetProfitRatio: 20, teachingArea: 6,
+                rentUnitPrice: 7, renovation: 9, reserve: 10, investment: 11, dailyOps: 13, classCapacity: 13,
+                usableArea: 6, rentUpfront: 8
+            };
+
+            for (let id in refs) {
+                const col = ['rentUnitPrice', 'renovation', 'reserve', 'investment', 'dailyOps', 'usableArea', 'rentUpfront'].includes(id) ? startCol2 : startCol;
+                const el = document.getElementById('ref-' + id);
+                if (el) el.innerText = col + refs[id];
+            }
+
+            // Clear or fill with last known inputs for this type?
+            // For now, just reset form or keep if same structure.
+            liveCalc();
+        }
+
+        function demoFill() {
+            const data = demoData[currentType];
+            for (let key in data) {
+                const input = document.getElementById(key);
+                if (input) {
+                    input.value = (key === 'commissionRatio' || key === 'targetProfitRatio') ? data[key] * 100 : data[key];
+                }
+            }
+            liveCalc();
+        }
+
+        function liveCalc() {
+            const formData = {};
+            document.querySelectorAll('#param-form input').forEach(input => {
+                let val = parseFloat(input.value) || 0;
+                if (input.id === 'commissionRatio' || input.id === 'targetProfitRatio') val = val / 100;
+                formData[input.id] = val;
+            });
+
+            const results = CalculationEngine3.calculate(currentType, formData);
+
+            // Update readonly fields
+            const readonlyKeys = ['teachingArea', 'usableArea', 'rentUpfront', 'renovation', 'investment', 'classCapacity'];
+            readonlyKeys.forEach(key => {
+                const el = document.getElementById(key);
+                if (el && results[key] !== undefined) {
+                    el.value = Math.round(results[key]);
+                }
+            });
+        }
+
+        function proceedToResult() {
+            const data = {};
+            document.querySelectorAll('#param-form input').forEach(input => {
+                let val = parseFloat(input.value) || 0;
+                if (input.id === 'commissionRatio' || input.id === 'targetProfitRatio') val = val / 100;
+                data[input.id] = val;
+            });
+
+            // Validate
+            if (data.lessonPrice <= 0) {
+                alert('请输入有效的预计价格');
+                return;
+            }
+
+            localStorage.setItem('model3_type', currentType);
+            localStorage.setItem('model3_inputs', JSON.stringify(data));
+
+            // Use AILoader for transition
+            if (typeof AILoader !== 'undefined') {
+                AILoader.show('analysis', () => {
+                    window.location.href = 'metrics.html';
+                });
+            } else {
+                window.location.href = 'metrics.html';
+            }
+        }
+
+        // Init page
+        window.onload = () => initPage();
+    </script>
+</body>
+
+</html>

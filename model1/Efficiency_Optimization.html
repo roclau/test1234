@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>策略寻优 - 财务模型 V1.1</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Page Specific Overrides */
+        :root {
+            --tab-bg: rgba(0, 0, 0, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        /* Enhanced Tabs UI (Consistent with Projection page) */
+        .tabs-container {
+            padding: 0 16px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tabs-bar {
+            background: var(--tab-bg);
+            border-radius: 100px;
+            padding: 4px;
+            display: flex;
+            position: relative;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 0;
+            /* Reset global margin */
+        }
+
+        .tab-indicator {
+            position: absolute;
+            top: 4px !important;
+            bottom: 4px !important;
+            left: 4px;
+            width: 50%;
+            height: auto !important;
+            background: var(--accent);
+            border-radius: 100px;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 2px 10px rgba(0, 206, 201, 0.4);
+            z-index: 0;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
+        .tab-item.active {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .tab-item:active {
+            transform: scale(0.95);
+        }
+
+        /* Content Animation */
+        .tab-pane {
+            display: none;
+            opacity: 0;
+        }
+
+        .tab-pane.active {
+            display: block;
+            animation: springFadeIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .exit-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .exit-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(0.98);
+        }
+
+        @keyframes springFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .strategy-container {
+            padding-bottom: 100px;
+        }
+
+        .strategy-group {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+            border-left: 2px dashed rgba(108, 92, 231, 0.3);
+        }
+
+        .strategy-group::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .group-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 60%;
+        }
+
+        .item-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            text-align: right;
+        }
+
+        .highlight-value {
+            color: var(--accent);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .positive-gain {
+            color: #00b894;
+        }
+
+        .negative-gain {
+            color: #ff7675;
+        }
+
+        .branch-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(108, 92, 231, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="Annual_Metric_Projection.html" class="back-btn"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; backdrop-filter: blur(10px);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营大模型策略寻优</h1>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs-container">
+            <div class="tabs-bar">
+                <div class="tab-indicator"></div>
+                <div class="tab-item active" data-tab="current">目前经营优化</div>
+                <div class="tab-item" data-tab="expansion">生量可扩张目标</div>
+            </div>
+        </div>
+
+        <main class="content strategy-container">
+            <!-- Tab 1: Current Operating -->
+            <div id="currentTab" class="tab-pane active">
+                <div class="result-label" style="margin: 0 0 20px 8px; color: var(--accent); font-weight: bold;">
+                    目前生量下可优化的经营措施</div>
+
+                <!-- Teacher Loading -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">1</div>
+                        人力架构及能效调整
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">教师带班承载量增加</span>
+                            <span class="item-value" id="E21">0个</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">现有班配下全职教师调整</span>
+                            <span class="item-value" id="E22">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">月固定人力成本调整</span>
+                            <span class="item-value" id="E23">0元</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">预计年利润增加</span>
+                            <span class="item-value highlight-value" id="E24">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classroom Utilization -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">2</div>
+                        教室资源及场租优化
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">现有班配下教室数量调整</span>
+                            <span class="item-value" id="E25">0间</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">预计教学面积调整</span>
+                            <span class="item-value" id="E26">0m²</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">月场地成本调整</span>
+                            <span class="item-value" id="E27">0元</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">预计年利润增加</span>
+                            <span class="item-value highlight-value" id="E28">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full Load Config -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">3</div>
+                        满班配置极致能效挖掘
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">满载班配下全职教师调整</span>
+                            <span class="item-value" id="E29">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">月固定人力成本调整</span>
+                            <span class="item-value" id="E30">0元</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">满载班配下教室数量调整</span>
+                            <span class="item-value" id="E31">0间</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">月场地成本调整</span>
+                            <span class="item-value" id="E32">0元</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">预计年利润增加</span>
+                            <span class="item-value highlight-value" id="E33">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Size & Fees -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">4</div>
+                        班型合并及成本节省
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">班级配置人数合并</span>
+                            <span class="item-value" id="E34">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">班级数量减少调整</span>
+                            <span class="item-value" id="E35">0个</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">预计年利润增加</span>
+                            <span class="item-value highlight-value" id="E36">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incremental Gain -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">5</div>
+                        边际增益与收入补偿
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">单节课时增加利润点</span>
+                            <span class="item-value" id="E37">0元</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">单生减少年度补偿额</span>
+                            <span class="item-value" id="E38">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Package Optimization -->
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">6</div>
+                        套餐配置与现金流优化
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">目前年课时量基数</span>
+                            <span class="item-value" id="E48">0节</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">1年2次缴费课时临界点</span>
+                            <span class="item-value" id="E49">0节</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">1年3次最优套餐课时</span>
+                            <span class="item-value highlight-value" id="D50">0节</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Expansion Goals -->
+            <div id="expansionTab" class="tab-pane">
+                <div class="result-label" style="margin: 0 0 20px 8px; color: var(--accent); font-weight: bold;">
+                    生量可扩张的经营目标</div>
+
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">1</div>
+                        调整招生目标
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">班级配置人数增加值</span>
+                            <span class="item-value" id="E39">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">月利润增加(规模效应)</span>
+                            <span class="item-value highlight-value" id="E40">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="strategy-group">
+                    <div class="group-header">
+                        <div class="branch-icon">2</div>
+                        每增加1位全职教师
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">需增加生量配置</span>
+                            <span class="item-value" id="E42">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">需对应增加月收入</span>
+                            <span class="item-value highlight-value" id="E41">0元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="strategy-group" style="margin-bottom: 0; border-left-color: transparent;">
+                    <div class="group-header">
+                        <div class="branch-icon">3</div>
+                        目标利润率下核心指标
+                    </div>
+                    <div class="strategy-card">
+                        <div class="item-row">
+                            <span class="item-label">完成目标利润率需生量</span>
+                            <span class="item-value" id="E43">0人</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">目标生量周总课时量</span>
+                            <span class="item-value" id="E44">0节</span>
+                        </div>
+                        <div class="item-row">
+                            <span class="item-label">目标生量预计月收入</span>
+                            <span class="item-value highlight-value" id="E45">0元</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insight -->
+            <div id="strategyInsight" class="ai-insight-box" style="margin-top: 30px;">
+                AI 正在推演最优方案...
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <a href="index.html" id="startOverBtn" class="exit-btn">
+                返回模型大厅
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/strategy.js"></script>
+</body>
+
+</html>

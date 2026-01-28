@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>艺术培训项目模拟模型 - 数据录入</title>
+    <link rel="stylesheet" href="../model1/css/style.css">
+    <link rel="stylesheet" href="../model1/css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .header h1 {
+            font-size: 24px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            padding: 0;
+            margin: 0;
+        }
+
+        .header .subtitle {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            opacity: 0.8;
+            display: block;
+            margin-top: 2px;
+            font-weight: 700;
+        }
+
+        .data-table-container {
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            max-height: 60vh;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        th {
+            background: rgba(108, 92, 231, 0.2);
+            padding: 12px 8px;
+            text-align: left;
+            color: var(--accent);
+            font-weight: 700;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--surface-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 4px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+        }
+
+        /* Editable Input Styling */
+        .cell-input {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #fff;
+            width: 100%;
+            padding: 8px 4px;
+            font-size: 12px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .cell-input:focus {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 206, 201, 0.2);
+        }
+
+        .cell-input.number {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cell-readonly {
+            background: rgba(0, 206, 201, 0.05);
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .formula-tip {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0, 206, 201, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .save-toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: bold;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 206, 201, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="../index.html"
+                    style="background:none; border:none; color:#fff; padding:8px 0; display:flex; align-items:center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营项目模拟 - 数据编辑</h1>
+                    <span class="subtitle">PROJECT SIMULATION - DATA ENTRY</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;">
+                <div class="result-label" style="color: var(--accent); font-weight: bold; margin-left: 8px;">班级参数实时调整区域
+                </div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-right: 8px;">* 改动将立即重新核算</div>
+            </div>
+
+            <div class="data-table-container">
+                <table id="classTable">
+                    <thead>
+                        <tr>
+                            <th>班名</th>
+                            <th>人数</th>
+                            <th>教室</th>
+                            <th>固定教师</th>
+                            <th>上课时段</th>
+                            <th>阶段</th>
+                            <th>补课数</th>
+                            <th>套餐课时</th>
+                            <th>赠送课时</th>
+                            <th>标准周课时</th>
+                            <th>课单价</th>
+                            <th>折后单价</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="formula-tip">
+                <div>
+                    <strong>自动核算规则：</strong><br>
+                    折后课单价 = (课单价 &times; 套餐课时) / (套餐课时 + 赠送课时)
+                </div>
+                <button id="resetData"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;">恢复初始</button>
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="nextBtn" class="primary-btn">
+                进入模拟演练
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="saveToast" class="save-toast">数据已实时同步</div>
+
+    <script src="js/data.js"></script>
+    <script src="js/db.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tbody = document.getElementById('tableBody');
+            const toast = document.getElementById('saveToast');
+            const resetBtn = document.getElementById('resetData');
+
+            // 使用规整后的数据库对象
+            let currentData = Model2DB.getData();
+
+            function renderTable() {
+                tbody.innerHTML = '';
+                currentData.forEach((row, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><input type="text" class="cell-input" data-row="${index}" data-field="班名" value="${row['班名']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="人数" value="${row['人数']}"></td>
+                        <td><input type="text" class="cell-input" data-row="${index}" data-field="教室" value="${row['教室']}"></td>
+                        <td><input type="text" class="cell-input" data-row="${index}" data-field="固定教师" value="${row['固定教师']}"></td>
+                        <td><input type="text" class="cell-input" data-row="${index}" data-field="上课时段" value="${row['上课时段']}"></td>
+                        <td><input type="text" class="cell-input" data-row="${index}" data-field="阶段" value="${row['阶段']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="补课课程数" value="${row['补课课程数']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="套餐课时量" value="${row['套餐课时量']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="赠送课时" value="${row['赠送课时']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="标准周课时量/人" value="${row['标准周课时量/人']}"></td>
+                        <td><input type="number" class="cell-input number" data-row="${index}" data-field="课单价" value="${row['课单价']}"></td>
+                        <td><input type="text" class="cell-input number cell-readonly" id="discounted-${index}" value="${row['折后课单价']}" readonly></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function showToast() {
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 1500);
+            }
+
+            // 监听输入，调用数据库更新方法
+            tbody.addEventListener('input', (e) => {
+                const target = e.target;
+                if (target.classList.contains('cell-input')) {
+                    const rowIndex = parseInt(target.dataset.row);
+                    const field = target.dataset.field;
+                    const value = target.type === 'number' ? parseFloat(target.value) || 0 : target.value;
+
+                    // 调用规整后的更新逻辑
+                    const updatedRow = Model2DB.updateRow(currentData, rowIndex, field, value);
+
+                    // 如果更新了涉及计算的字段，同步更新 UI 上的只读字段
+                    if (['套餐课时量', '赠送课时', '课单价'].includes(field)) {
+                        const discountedEl = document.getElementById(`discounted-${rowIndex}`);
+                        if (discountedEl) discountedEl.value = updatedRow['折后课单价'];
+                    }
+
+                    showToast();
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                if (confirm('确定要恢复到 Excel 的初始数据吗？')) {
+                    currentData = Model2DB.resetData();
+                    renderTable();
+                    showToast();
+                }
+            });
+
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                alert('数据已锁定。即将进入模拟演练流程...');
+            });
+
+            renderTable();
+        });
+    </script>
+</body>
+
+</html>

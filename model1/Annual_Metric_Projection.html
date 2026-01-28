@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>经营数据年度测算 - 财务模型 V1.1</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Page Specific Overrides & New Styles */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --tab-bg: rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        /* Enhanced Tabs UI */
+        .tabs-container {
+            padding: 0 16px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tabs-bar {
+            background: var(--tab-bg);
+            border-radius: 100px;
+            padding: 4px;
+            display: flex;
+            position: relative;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-indicator {
+            position: absolute;
+            top: 4px !important;
+            bottom: 4px !important;
+            left: 4px;
+            width: 50%;
+            height: auto !important;
+            /* Override global height */
+            background: var(--accent);
+            border-radius: 100px;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 2px 10px rgba(0, 206, 201, 0.4);
+            z-index: 0;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
+        .tab-item.active {
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-item:active {
+            transform: scale(0.95);
+        }
+
+        /* Content Animation */
+        .tab-pane {
+            display: none;
+            opacity: 0;
+            transform-origin: top center;
+        }
+
+        .tab-pane.active {
+            display: block;
+            animation: springFadeIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes springFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Result Cards Improvements */
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .result-card:active {
+            transform: scale(0.98);
+        }
+
+        .result-card.full {
+            grid-column: span 2;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.15), rgba(0, 206, 201, 0.05));
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card.full::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        }
+
+        .result-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .result-unit {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: 4px;
+            font-weight: 400;
+        }
+
+        .money-flow {
+            color: #00b894;
+            text-shadow: 0 0 20px rgba(0, 184, 148, 0.2);
+        }
+
+        .money-debt {
+            color: #ff7675;
+            text-shadow: 0 0 20px rgba(255, 118, 117, 0.2);
+        }
+
+        .section-header {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 700;
+            margin: 28px 4px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.3;
+        }
+
+        .highlight-card {
+            border-color: rgba(0, 206, 201, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* AI Insight Box Update */
+        .ai-insight-box {
+            background: rgba(10, 11, 30, 0.5);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="Performance_Analysis.html" class="back-btn"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; backdrop-filter: blur(10px);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营数据年度测算</h1>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs-container">
+            <div class="tabs-bar">
+                <div class="tab-indicator"></div>
+                <!-- data-tab attribute must match what projection.js expects -->
+                <div class="tab-item active" data-tab="current">目前经营</div>
+                <div class="tab-item" data-tab="target">目标经营</div>
+            </div>
+        </div>
+
+        <main class="content">
+            <!-- Currently Operating Tab Pane -->
+            <div id="currentTab" class="tab-pane active">
+                <div class="section-header">年度损益测算 (目前)</div>
+                <div class="result-grid">
+                    <div class="result-card full highlight-card">
+                        <span class="result-label">预计课消收入</span>
+                        <div class="result-value"><span id="C57">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">提成推广支出</span>
+                        <div class="result-value"><span id="C58">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">年度课时费</span>
+                        <div class="result-value"><span id="C59">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">年度固定成本</span>
+                        <div class="result-value"><span id="C60">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">缴费次数</span>
+                        <div class="result-value"><span id="C63">0</span><span class="result-unit">次</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">年度利润指标 (目前)</div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <span class="result-label">年度利润总额</span>
+                        <div class="result-value"><span id="C61">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">销售利润率</span>
+                        <div class="result-value"><span id="C62">0</span><span class="result-unit">%</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">资金流与负债分析 (目前)</div>
+                <div class="result-grid">
+                    <div class="result-card full highlight-card">
+                        <span class="result-label">年度营收流入</span>
+                        <div class="result-value money-flow"><span id="E57">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">资金净流入</span>
+                        <div class="result-value money-flow"><span id="E58">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">未消课累计额</span>
+                        <div class="result-value"><span id="E59">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">实际流动负债</span>
+                        <div class="result-value money-debt"><span id="E60">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">运营保障与剩余分配 (目前)</div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <span class="result-label">保障运营资金</span>
+                        <div class="result-value"><span id="E61">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card highlight-card">
+                        <span class="result-label">可供分红金额</span>
+                        <div class="result-value money-flow"><span id="E62">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Operating Tab Pane -->
+            <div id="targetTab" class="tab-pane">
+                <div class="section-header">年度损益测算 (目标)</div>
+                <div class="result-grid">
+                    <div class="result-card full highlight-card">
+                        <span class="result-label">预计课消收入</span>
+                        <div class="result-value"><span id="C65">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">提成推广支出</span>
+                        <div class="result-value"><span id="C66">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">年度课时费</span>
+                        <div class="result-value"><span id="C67">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">年度固定成本</span>
+                        <div class="result-value"><span id="C68">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">缴费次数</span>
+                        <div class="result-value"><span id="C71">0</span><span class="result-unit">次</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">年度利润指标 (目标)</div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <span class="result-label">年度利润总额</span>
+                        <div class="result-value"><span id="C69">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">销售利润率</span>
+                        <div class="result-value"><span id="C70">0</span><span class="result-unit">%</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">资金流与负债分析 (目标)</div>
+                <div class="result-grid">
+                    <div class="result-card full highlight-card">
+                        <span class="result-label">年度营收流入</span>
+                        <div class="result-value money-flow"><span id="E65">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">资金净流入</span>
+                        <div class="result-value money-flow"><span id="E66">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">未消课累计额</span>
+                        <div class="result-value"><span id="E67">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-label">实际流动负债</span>
+                        <div class="result-value money-debt"><span id="E68">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">运营保障与剩余分配 (目标)</div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <span class="result-label">保障运营资金</span>
+                        <div class="result-value"><span id="E69">0</span><span class="result-unit">元</span></div>
+                    </div>
+                    <div class="result-card highlight-card">
+                        <span class="result-label">可供分红金额</span>
+                        <div class="result-value money-flow"><span id="E70">0</span><span class="result-unit">元</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projectionInsight" class="ai-insight-box">
+                AI 正在推演年度财务蓝图...
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="optimizeBtn" class="primary-btn">
+                经营能效寻优
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 7L18 12M18 12L13 17M18 12L6 12" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/projection.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>艺术培训模拟 - 经营优化建议</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .optimization-container {
+            padding-bottom: 40px;
+        }
+
+        .opt-group {
+            margin-bottom: 24px;
+        }
+
+        .opt-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .opt-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 206, 201, 0.1);
+            border: 1px solid rgba(0, 206, 201, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .opt-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .opt-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .opt-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .opt-item:last-child {
+            border-bottom: none;
+        }
+
+        .opt-bullet {
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .opt-content {
+            flex: 1;
+        }
+
+        .opt-content h4 {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .opt-content p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .tag-revenue {
+            background: rgba(0, 206, 201, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(0, 206, 201, 0.2);
+        }
+
+        .tag-cost {
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--secondary);
+            border: 1px solid rgba(108, 92, 231, 0.2);
+        }
+
+        .AILoader-active {
+            overflow: hidden !important;
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="diagnosis.html"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营策略优化</h1>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="optimization-container">
+
+                <!-- 招生与营销 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                        </div>
+                        <span class="opt-title">招生与营销驱动</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">01</div>
+                            <div class="opt-content">
+                                <h4>班级补招目标演练</h4>
+                                <p style="margin-bottom: 12px;">基于满班配置人数 <strong id="val-C6">--</strong> 人，各班级待补招人数如下：
+                                </p>
+
+                                <div
+                                    style="overflow-x: auto; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 12px;">
+                                    <table
+                                        style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left;">
+                                        <thead>
+                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                                <th style="padding: 8px;">班级名称</th>
+                                                <th style="padding: 8px;">当前人数</th>
+                                                <th style="padding: 8px; color: var(--accent);">待补招</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recruitment-table">
+                                            <!-- Injected by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div
+                                    style="background: rgba(0, 206, 201, 0.1); border: 1px solid rgba(0, 206, 201, 0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        若生源扩张完成，预计增加：</div>
+                                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                        <span style="font-size: 18px; font-weight: 800; color: var(--accent);"
+                                            id="val-E38">-- 人</span>
+                                        <span style="font-size: 18px; font-weight: 800; color: #fff;"
+                                            id="val-E39">--</span>
+                                    </div>
+                                    <div
+                                        style="font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 6px; line-height: 1.5;">
+                                        * 净收益已扣除提成成本<br>
+                                        * 在管理上进行班级人数合并，加强与客户的沟通粘性，尽量将每个班级达到最大满配，减少班级量，从而减少课时费成本。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 班级与出勤管理 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <span class="opt-title">班级与教学管理</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">02</div>
+                            <div class="opt-content">
+                                <h4>班级合并优化演练</h4>
+                                <p style="margin-bottom: 12px;">在当前生源基础上，通过合理的班级合并可减少的班级数量估算：</p>
+
+                                <div
+                                    style="overflow-x: auto; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 12px;">
+                                    <table
+                                        style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left;">
+                                        <thead>
+                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                                <th style="padding: 8px;">阶段名称</th>
+                                                <th style="padding: 8px;">当前班级</th>
+                                                <th style="padding: 8px;">总人数</th>
+                                                <th style="padding: 8px; color: var(--secondary);">建议减少</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="class-opt-table">
+                                            <!-- Injected by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div
+                                    style="background: rgba(108, 92, 231, 0.1); border: 1px solid rgba(108, 92, 231, 0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        预计月度成本节省（课酬）：</div>
+                                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                        <span style="font-size: 18px; font-weight: 800; color: var(--secondary);"
+                                            id="val-E45">-- 个班</span>
+                                        <span style="font-size: 18px; font-weight: 800; color: #fff;" id="val-E46">--
+                                            元/月</span>
+                                    </div>
+                                    <div
+                                        style="font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 6px; line-height: 1.5;">
+                                        * 在管理上进行班级人数合并，加强与客户的沟通粘性，尽量将每个班级达到最大满配，减少班级量，从而减少课时费成本。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 人员成本控制 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </div>
+                        <span class="opt-title">人力成本管理</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">03</div>
+                            <div class="opt-content">
+                                <h4>人力能效调整演练</h4>
+                                <p style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">
+                                    根据目标带班量优化全职教师配置：
+                                </p>
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                    <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px;">
+                                        <div style="font-size: 10px; color: var(--text-muted);">能效提升空间</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E48">--
+                                            个班/人</div>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px;">
+                                        <div style="font-size: 10px; color: var(--text-muted);">可优化定编</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: var(--accent);"
+                                            id="val-E49">-- 人</div>
+                                    </div>
+                                </div>
+                                <div
+                                    style="background: rgba(108, 92, 231, 0.1); border: 1px solid rgba(108, 92, 231, 0.2); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        预计月度固定支出减少：</div>
+                                    <div style="font-size: 18px; font-weight: 800; color: #fff;" id="val-E50">-- 元/月
+                                    </div>
+                                </div>
+
+                                <h4
+                                    style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; margin-top: 4px;">
+                                    超员成本及负担分析</h4>
+                                <p style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">
+                                    若全职教师每超员 1 人，为抵销亏损需额外达标：
+                                </p>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div
+                                        style="display:flex; justify-content: space-between; align-items: center; background: rgba(255,166,0,0.05); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,166,0,0.1);">
+                                        <span style="font-size: 12px; color: #ffa600;">额外需达标学员量</span>
+                                        <span style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E52">--
+                                            人</span>
+                                    </div>
+                                    <div
+                                        style="display:flex; justify-content: space-between; align-items: center; background: rgba(255,166,0,0.05); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,166,0,0.1);">
+                                        <span style="font-size: 12px; color: #ffa600;">月收入增量需求</span>
+                                        <span style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E53">--
+                                            元</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 补课与出勤优化 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="opt-title">补课与出勤管理优化</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">04</div>
+                            <div class="opt-content">
+                                <h4>补课次数收益统计</h4>
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px;">
+                                    <div>
+                                        <div style="font-size: 10px; color: var(--text-muted);">累计补课总次数</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #fff;" id="val-E57">-- 次
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 10px; color: var(--text-muted);">加强出勤可减少支出</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: var(--secondary);"
+                                            id="val-E58">-- 元</div>
+                                    </div>
+                                </div>
+
+                                <h4 style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px;">增课收益弹性测算
+                                </h4>
+                                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">
+                                    按目前学员规模，若周平均课时量每增加 1 节：
+                                </p>
+                                <div
+                                    style="background: rgba(0, 206, 201, 0.1); border: 1px solid rgba(0, 206, 201, 0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        月度净利润预计增加：</div>
+                                    <div style="font-size: 18px; font-weight: 800; color: var(--accent);" id="val-E60">
+                                        --
+                                        元/月</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 课时段利用率优化 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                        </div>
+                        <span class="opt-title">课时段利用率优化</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">05</div>
+                            <div class="opt-content">
+                                <h4>空置资源扩张推演</h4>
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                    <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px;">
+                                        <div style="font-size: 10px; color: var(--text-muted);">目前空置课时段</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E62">-- 段
+                                        </div>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px;">
+                                        <div style="font-size: 10px; color: var(--text-muted);">可承载生量目标</div>
+                                        <div style="font-size: 14px; font-weight: 700; color: var(--accent);"
+                                            id="val-E63">-- 人</div>
+                                    </div>
+                                </div>
+                                <div
+                                    style="background: rgba(0, 206, 201, 0.1); border: 1px solid rgba(0, 206, 201, 0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        达标后预计月收益增加：</div>
+                                    <div style="font-size: 18px; font-weight: 800; color: #fff;" id="val-E64">-- 元/月
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 固定场所及新产品推演 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg>
+                        </div>
+                        <span class="opt-title">场地能效与新业务推演</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">06</div>
+                            <div class="opt-content">
+                                <h4>固定场所面积调整</h4>
+                                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                                    <div
+                                        style="display:flex; justify-content: space-between; align-items: center; background: rgba(255,107,107,0.05); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,107,107,0.1);">
+                                        <span style="font-size: 12px; color: #ff6b6b;">建议减少教室数量</span>
+                                        <span style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E65">--
+                                            间</span>
+                                    </div>
+                                    <div
+                                        style="display:flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px;">
+                                        <span style="font-size: 12px; color: var(--text-muted);">可缩减教学面积</span>
+                                        <span style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E66">--
+                                            ㎡</span>
+                                    </div>
+                                    <div
+                                        style="display:flex; justify-content: space-between; align-items: center; background: rgba(108, 92, 231, 0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(108, 92, 231, 0.2);">
+                                        <span style="font-size: 12px; color: var(--secondary);">月度场地成本减少</span>
+                                        <span style="font-size: 14px; font-weight: 700; color: #fff;" id="val-E67">--
+                                            元</span>
+                                    </div>
+                                </div>
+
+                                <h4
+                                    style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; margin-top: 4px;">
+                                    新产品业务演练（如成人课程）</h4>
+                                <div
+                                    style="overflow-x: auto; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 12px;">
+                                    <table
+                                        style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: left;">
+                                        <tbody id="new-product-params">
+                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                                <td style="padding: 6px; color: var(--text-muted);">建议单价</td>
+                                                <td style="padding: 6px; text-align: right;" id="val-E70">--</td>
+                                                <td style="padding: 6px; color: var(--text-muted);">月课时量</td>
+                                                <td style="padding: 6px; text-align: right;" id="val-E71">--</td>
+                                            </tr>
+                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                                <td style="padding: 6px; color: var(--text-muted);">课时费/节</td>
+                                                <td style="padding: 6px; text-align: right;" id="val-E72">--</td>
+                                                <td style="padding: 6px; color: var(--text-muted);">材料成本(年)</td>
+                                                <td style="padding: 6px; text-align: right;" id="val-E73">--</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 6px; color: var(--text-muted);">人均面积</td>
+                                                <td style="padding: 6px; text-align: right;" id="val-E74">--</td>
+                                                <td style="padding: 6px; color: var(--text-muted);">满班配数</td>
+                                                <td style="padding: 6px; text-align: right; color: var(--accent);"
+                                                    id="val-E75">--</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div
+                                    style="background: linear-gradient(135deg, rgba(0, 206, 201, 0.1) 0%, rgba(108, 92, 231, 0.1) 100%); border: 1px solid rgba(0, 206, 201, 0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                        此单班产品预计年度净收益增加：</div>
+                                    <div style="font-size: 18px; font-weight: 800; color: #fff;" id="val-E76">-- 元/年
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 套餐课时量配置优化 -->
+                <div class="opt-group">
+                    <div class="opt-header">
+                        <div class="opt-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="opt-title">套餐课时量配置优化</span>
+                    </div>
+                    <div class="opt-card">
+                        <div class="opt-item">
+                            <div class="opt-bullet">07</div>
+                            <div class="opt-content">
+                                <h4>年课时基数分析</h4>
+                                <div
+                                    style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                                    <div style="font-size: 10px; color: var(--text-muted);">目前年总课时需求基数</div>
+                                    <div style="font-size: 18px; font-weight: 700; color: #fff;" id="val-E77">-- 节/年
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+                                    <!-- 配置 1 -->
+                                    <div
+                                        style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                            <span style="font-size: 12px; font-weight: 700; color: #fff;">配置方案 A</span>
+                                        </div>
+                                        <div
+                                            style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+                                            <span style="font-size: 11px; color: var(--text-muted);">最优课时量配置</span>
+                                            <span style="font-size: 16px; font-weight: 700; color: #fff;"
+                                                id="val-D79">-- 节</span>
+                                        </div>
+                                        <div style="font-size: 10px; color: rgba(255,255,255,0.4);">
+                                            临界阈值: <span id="val-E78">--</span> 节 | <strong>1年3次缴费现金流最优</strong>
+                                        </div>
+                                    </div>
+
+                                    <!-- 配置 2 -->
+                                    <div
+                                        style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                            <span style="font-size: 12px; font-weight: 700; color: #fff;">配置方案
+                                                B</span>
+                                        </div>
+                                        <div
+                                            style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+                                            <span style="font-size: 11px; color: var(--text-muted);">最优课时量配置</span>
+                                            <span style="font-size: 16px; font-weight: 700; color: #fff;"
+                                                id="val-D81">-- 节</span>
+                                        </div>
+                                        <div style="font-size: 10px; color: rgba(255,255,255,0.4);">
+                                            临界阈值: <span id="val-E80">--</span> 节 | <strong>1年4次缴费现金流最优</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 3px solid var(--accent);">
+                                    <p style="font-size: 11px; color: #fff; line-height: 1.6; margin: 0;">
+                                        <strong>决策指南：</strong>保障年前 1 个月前有最后一次缴费，形成现金流最大化，数值需要避开年课时量基数的除数。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="finalBtn" class="primary-btn">
+                年度预算统计
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/data-base.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const expansion = CalculationEngine.calculateEnrollmentExpansion();
+            const params = JSON.parse(localStorage.getItem('model2_operating_params') || '{}');
+
+            // 1. Update Enrollment Section
+            document.getElementById('val-C6').textContent = params.C6 || '--';
+
+            const tableBody = document.getElementById('recruitment-table');
+            expansion.classDetails.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                tr.innerHTML = `
+                    <td style="padding: 8px;">${item.className}</td>
+                    <td style="padding: 8px;">${item.current} 人</td>
+                    <td style="padding: 8px; color: var(--accent); font-weight: 700;">+ ${item.canAdd}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            document.getElementById('val-E38').textContent = `${expansion.totalPotentialStudents} 人`;
+            document.getElementById('val-E39').textContent = `${Math.round(expansion.totalPotentialRevenue).toLocaleString()}`;
+
+            // 2. Update Class Optimization Section
+            const classOptimization = CalculationEngine.calculateClassOptimization();
+            const classOptTableBody = document.getElementById('class-opt-table');
+
+            classOptimization.phaseData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                tr.innerHTML = `
+                    <td style="padding: 8px;">${item.phase}</td>
+                    <td style="padding: 8px;">${item.currentClasses} 班</td>
+                    <td style="padding: 8px;">${item.totalStudents} 人</td>
+                    <td style="padding: 8px; color: var(--secondary); font-weight: 700;">- ${item.reducibleCount} 班</td>
+                `;
+                classOptTableBody.appendChild(tr);
+            });
+
+            document.getElementById('val-E45').textContent = `${classOptimization.totalReducible} 个班`;
+            document.getElementById('val-E46').textContent = `${Math.round(classOptimization.monthlySavings).toLocaleString()} 元/月`;
+
+            // 3. Update HR Optimization Section
+            const hrOptimization = CalculationEngine.calculateHROptimization();
+            document.getElementById('val-E48').textContent = `${hrOptimization.E48.toFixed(1)} 班/人`;
+            document.getElementById('val-E49').textContent = `${Math.abs(hrOptimization.E49)} 人`;
+            document.getElementById('val-E50').textContent = `${Math.round(hrOptimization.E50).toLocaleString()}`;
+            document.getElementById('val-E52').textContent = `${Math.ceil(hrOptimization.E52)} 人`;
+            document.getElementById('val-E53').textContent = `${Math.round(hrOptimization.E53).toLocaleString()}`;
+
+            // 4. Update Make-up Optimization Section
+            const makeUpOptimization = CalculationEngine.calculateMakeUpOptimization();
+            document.getElementById('val-E57').textContent = `${makeUpOptimization.E57} 次`;
+            document.getElementById('val-E58').textContent = `${Math.round(makeUpOptimization.E58).toLocaleString()} 元`;
+            document.getElementById('val-E60').textContent = `${Math.round(makeUpOptimization.E60).toLocaleString()}`;
+
+            // 5. Update Slot Optimization Section
+            const slotOptimization = CalculationEngine.calculateSpaceOptimization();
+            document.getElementById('val-E62').textContent = `${slotOptimization.E62} 段`;
+            document.getElementById('val-E63').textContent = `${slotOptimization.E63} 人`;
+            document.getElementById('val-E64').textContent = `${Math.round(slotOptimization.E64).toLocaleString()}`;
+
+            // 6. Update Venue & New Product Section
+            document.getElementById('val-E65').textContent = `${slotOptimization.E65} 间`;
+            document.getElementById('val-E66').textContent = `${slotOptimization.E66.toFixed(1)}`;
+            document.getElementById('val-E67').textContent = `${Math.round(slotOptimization.E67).toLocaleString()}`;
+
+            const newProduct = CalculationEngine.calculateNewProductSimulation();
+            document.getElementById('val-E70').textContent = `${newProduct.E70} 元`;
+            document.getElementById('val-E71').textContent = `${newProduct.E71} 节`;
+            document.getElementById('val-E72').textContent = `${newProduct.E72} 元`;
+            document.getElementById('val-E73').textContent = `${newProduct.E73.toLocaleString()} 元`;
+            document.getElementById('val-E74').textContent = `${newProduct.E74} ㎡`;
+            document.getElementById('val-E75').textContent = `${newProduct.E75} 人`;
+            document.getElementById('val-E76').textContent = `${Math.round(newProduct.E76).toLocaleString()}`;
+
+            // 7. Update Package Optimization Section
+            const packageOptimization = CalculationEngine.calculatePackageOptimization();
+            document.getElementById('val-E77').textContent = `${packageOptimization.E77} 节/年`;
+            document.getElementById('val-E78').textContent = packageOptimization.E78;
+            document.getElementById('val-D79').textContent = packageOptimization.D79;
+            document.getElementById('val-E80').textContent = packageOptimization.E80;
+            document.getElementById('val-D81').textContent = packageOptimization.D81;
+
+            // Final button logic
+            document.getElementById('finalBtn').addEventListener('click', () => {
+                AILoader.show('strategy', () => {
+                    window.location.href = 'budget.html';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

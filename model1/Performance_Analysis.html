@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>核心经营绩效分析 - 财务模型 V1.1</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .health-badge {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 26px;
+            font-weight: 900;
+            margin-top: 10px;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-header {
+            text-align: center;
+            padding: 24px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-md);
+            border: 1px solid var(--surface-border);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .result-card.full {
+            grid-column: span 2;
+        }
+
+        .result-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .result-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 2px;
+            font-weight: 400;
+        }
+
+        .section-header {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 700;
+            margin: 24px 0 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.3;
+        }
+
+        .ai-insight-box {
+            background: rgba(108, 92, 231, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-bottom: 24px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="Operational_Inputs.html" class="back-btn"
+                        style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; backdrop-filter: blur(10px);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1>核心经营绩效分析</h1>
+                    </div>
+                </div>
+        </header>
+
+        <main class="content">
+            <!-- Health Diagnostic Header -->
+            <div class="result-label" style="margin: 0 0 8px 8px; color: var(--accent); font-weight: bold;">经营状态诊断</div>
+            <div class="status-header">
+                <div id="E13" class="health-badge">计算中...</div>
+                <div id="aiInsight"
+                    style="margin-top: 16px; font-size: 13px; line-height: 1.6; text-align: left; padding: 0 16px; color: rgba(255,255,255,0.8);">
+                    AI 正在生成财务建议...
+                </div>
+            </div>
+
+            <!-- Price Analysis -->
+            <div class="section-header">定价及折扣分析</div>
+            <div class="result-grid">
+                <div class="result-card full">
+                    <span class="result-label">目前折后单价</span>
+                    <div class="result-value"><span id="C13">0</span><span class="result-unit">元</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">目前人数下最低单价</span>
+                    <div class="result-value"><span id="E14">0</span><span class="result-unit">元</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">满班配置下最低单价</span>
+                    <div class="result-value"><span id="E15">0</span><span class="result-unit">元</span></div>
+                </div>
+            </div>
+
+            <div class="section-header">最大折扣极限范围</div>
+            <div class="result-grid">
+                <div class="result-card">
+                    <span class="result-label">最低折扣比(%)</span>
+                    <div class="result-value"><span id="C16">0</span><span class="result-unit">%</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">最高折扣比(%)</span>
+                    <div class="result-value"><span id="E16">0</span><span class="result-unit">%</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">最低可赠课时</span>
+                    <div class="result-value"><span id="C17">0</span><span class="result-unit">节</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">最高可赠课时</span>
+                    <div class="result-value"><span id="E17">0</span><span class="result-unit">节</span></div>
+                </div>
+            </div>
+
+            <!-- Break-even Analysis -->
+            <div class="section-header">目前单价下盈亏平衡点</div>
+            <div class="result-grid">
+                <div class="result-card full">
+                    <span class="result-label">盈亏平衡点学员总量</span>
+                    <div class="result-value"><span id="E18">0</span><span class="result-unit">人</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">周总课消量</span>
+                    <div class="result-value"><span id="E19">0</span><span class="result-unit">节</span></div>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">月收入</span>
+                    <div class="result-value"><span id="E20">0</span><span class="result-unit">元</span></div>
+                </div>
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="adviceBtn" class="primary-btn">
+                经营数据年度测算
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 7L18 12M18 12L13 17M18 12L6 12" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/analysis.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>艺术培训模拟 - 经营基础数据</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .metric-unit {
+            font-size: 10px;
+            margin-left: 2px;
+            opacity: 0.6;
+        }
+
+        .highlight-card {
+            grid-column: span 2;
+            background: linear-gradient(135deg, rgba(0, 206, 201, 0.1) 0%, rgba(108, 92, 231, 0.1) 100%);
+            border: 1px solid rgba(0, 206, 201, 0.3);
+        }
+
+        .highlight-card .metric-value {
+            color: var(--accent);
+        }
+
+        .profit-positive {
+            color: #00ff88 !important;
+        }
+
+        .profit-negative {
+            color: #ff4d4d !important;
+        }
+
+        .section-header {
+            margin: 20px 0 10px 4px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="index.html"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>经营基础数据</h1>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="glass-panel">
+                <div class="section-header">规模与人力</div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">目前学员总量</span>
+                        <div class="metric-value" id="val-C15">--<span class="metric-unit">人</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">班级数量</span>
+                        <div class="metric-value" id="val-E15">--<span class="metric-unit">个</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">全职教师数量</span>
+                        <div class="metric-value" id="val-C18">--<span class="metric-unit">人</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">教室数量</span>
+                        <div class="metric-value" id="val-E19">--<span class="metric-unit">间</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">平均班配人数</span>
+                        <div class="metric-value" id="val-C16">--<span class="metric-unit">人</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">教师平均带班量</span>
+                        <div class="metric-value" id="val-C19">--<span class="metric-unit">个</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">教学与定价</div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">平均折后课单价</span>
+                        <div class="metric-value" id="val-E18">--<span class="metric-unit">元</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">学员周课时量</span>
+                        <div class="metric-value" id="val-C17">--<span class="metric-unit">节</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">标准套餐课时量</span>
+                        <div class="metric-value" id="val-E16">--<span class="metric-unit">节</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">平均赠送课时</span>
+                        <div class="metric-value" id="val-E17">--<span class="metric-unit">节</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">教室周课时段总量</span>
+                        <div class="metric-value" id="val-E20">--<span class="metric-unit">段</span></div>
+                    </div>
+                </div>
+
+                <div class="section-header">经营现状</div>
+                <div class="metrics-grid">
+                    <div class="metric-card highlight-card">
+                        <span class="metric-label">目前标准月收入</span>
+                        <div class="metric-value" id="val-C21">--<span class="metric-unit">元</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">目前标准月利润</span>
+                        <div class="metric-value" id="val-C20">--<span class="metric-unit">元</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">项目标准利润率</span>
+                        <div class="metric-value" id="val-E21">--<span class="metric-unit">%</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="nextBtn" class="primary-btn">
+                数据诊断
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/data-base.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const metrics = CalculationEngine.calculateBaseMetrics();
+
+            // Format and Set Values
+            document.getElementById('val-C15').innerHTML = `${metrics.C15}<span class="metric-unit">人</span>`;
+            document.getElementById('val-E15').innerHTML = `${metrics.E15}<span class="metric-unit">个</span>`;
+            document.getElementById('val-C16').innerHTML = `${metrics.C16}<span class="metric-unit">人</span>`;
+            document.getElementById('val-E16').innerHTML = `${metrics.E16}<span class="metric-unit">节</span>`;
+            document.getElementById('val-C17').innerHTML = `${metrics.C17}<span class="metric-unit">节</span>`;
+            document.getElementById('val-E17').innerHTML = `${metrics.E17}<span class="metric-unit">节</span>`;
+            document.getElementById('val-C18').innerHTML = `${metrics.C18}<span class="metric-unit">人</span>`;
+            document.getElementById('val-E18').innerHTML = `${metrics.E18}<span class="metric-unit">元</span>`;
+            document.getElementById('val-C19').innerHTML = `${metrics.C19}<span class="metric-unit">个</span>`;
+            document.getElementById('val-E19').innerHTML = `${metrics.E19}<span class="metric-unit">间</span>`;
+
+            // Financials with styling
+            const c20El = document.getElementById('val-C20');
+            c20El.innerHTML = `${Math.round(metrics.C20).toLocaleString()}<span class="metric-unit">元</span>`;
+            if (metrics.C20 > 0) c20El.classList.add('profit-positive');
+            else if (metrics.C20 < 0) c20El.classList.add('profit-negative');
+
+            document.getElementById('val-E20').innerHTML = `${metrics.E20}<span class="metric-unit">段</span>`;
+            document.getElementById('val-C21').innerHTML = `${Math.round(metrics.C21).toLocaleString()}<span class="metric-unit">元</span>`;
+            document.getElementById('val-E21').innerHTML = `${(metrics.E21 * 100).toFixed(1)}<span class="metric-unit">%</span>`;
+
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                AILoader.show('analysis', () => {
+                    window.location.href = 'diagnosis.html';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

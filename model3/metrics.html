@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>数据测算结果 - 经营预测</title>
+    <link rel="stylesheet" href="../model1/css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --accent: #00cec9;
+            --secondary: #e84393;
+            --bg-dark: #0a0b1e;
+            --bg-light: #161a3d;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(100px + var(--safe-area-bottom));
+        }
+
+        .header {
+            padding: calc(20px + var(--safe-area-top)) 20px 20px;
+            background: rgba(10, 11, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        /* Summary Card */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .main-card {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2) 0%, rgba(22, 26, 61, 0.5) 100%);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            grid-column: span 2;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.1) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .main-card-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-card-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent);
+            position: relative;
+            z-index: 1;
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .metric-unit {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-left: 2px;
+        }
+
+        /* Group Title */
+        .group-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 24px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+        }
+
+        .group-title::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Detail List */
+        .data-list {
+            background: var(--bg-light);
+            border-radius: 20px;
+            border: 1px solid var(--surface-border);
+            overflow: hidden;
+        }
+
+        .data-row {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .data-value-wrap {
+            text-align: right;
+        }
+
+        .data-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px calc(15px + var(--safe-area-bottom));
+            background: rgba(10, 11, 30, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--surface-border);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            flex: 1;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn-back {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            flex: 0.4;
+        }
+
+        .nav-btn-next {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h1>数据测算结果</h1>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="summary-grid">
+                <div class="main-card">
+                    <div class="main-card-label">预计学员生量</div>
+                    <div class="main-card-value" id="studentVolume">0</div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">根据目标利润率计算得出</div>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">标准月利润</span>
+                    <span class="metric-value"><span id="monthlyProfit">0</span><span
+                            class="metric-unit">元</span></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">月固定成本</span>
+                    <span class="metric-value"><span id="totalMonthlyFixedCost">0</span><span
+                            class="metric-unit">元</span></span>
+                </div>
+            </div>
+
+            <div class="group-title">教学能效指标</div>
+            <div class="data-list">
+                <div class="data-row">
+                    <span class="data-label">班级数量</span>
+                    <div class="data-value-wrap"><span class="data-value" id="classCount">0</span><span
+                            class="metric-unit">个</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">平均班配人数</span>
+                    <div class="data-value-wrap"><span class="data-value" id="avgStudentsPerClass">0</span><span
+                            class="metric-unit">人</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">全职教师需求</span>
+                    <div class="data-value-wrap"><span class="data-value" id="fullTimeTeachers">0</span><span
+                            class="metric-unit">人</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">最低班配(保本)</span>
+                    <div class="data-value-wrap"><span class="data-value" id="minStudentsPerClass">0</span><span
+                            class="metric-unit">人</span></div>
+                </div>
+            </div>
+
+            <div class="group-title">盈亏平衡分析</div>
+            <div class="data-list">
+                <div class="data-row">
+                    <span class="data-label">保本学员总量</span>
+                    <div class="data-value-wrap"><span class="data-value" id="breakevenStudents">0</span><span
+                            class="metric-unit">人</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">保本月收入</span>
+                    <div class="data-value-wrap"><span class="data-value" id="breakevenMonthlyRevenue">0</span><span
+                            class="metric-unit">元</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">保本周总课消量</span>
+                    <div class="data-value-wrap"><span class="data-value" id="breakevenWeeklyConsumption">0</span><span
+                            class="metric-unit">节</span></div>
+                </div>
+            </div>
+
+            <div class="group-title">定价与优惠限制</div>
+            <div class="data-list">
+                <div class="data-row">
+                    <span class="data-label">最低保本单价</span>
+                    <div class="data-value-wrap"><span class="data-value" id="minPricePerLesson">0</span><span
+                            class="metric-unit">元/节</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">最大允许折扣</span>
+                    <div class="data-value-wrap"><span class="data-value" id="maxDiscount">0</span><span
+                            class="data-value">%</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">可赠课时上限</span>
+                    <div class="data-value-wrap"><span class="data-value" id="maxBonusLessons">0</span><span
+                            class="metric-unit">节</span></div>
+                </div>
+            </div>
+
+            <div class="group-title">成本构成</div>
+            <div class="data-list">
+                <div class="data-row">
+                    <span class="data-label">固定人力成本</span>
+                    <div class="data-value-wrap"><span class="data-value" id="fixedManpowerCost">0</span><span
+                            class="metric-unit">元/月</span></div>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">租金物业</span>
+                    <div class="data-value-wrap"><span class="data-value" id="monthlyRent">0</span><span
+                            class="metric-unit">元/月</span></div>
+                </div>
+                <div class="data-row" style="background: rgba(0, 206, 201, 0.05);">
+                    <span class="data-label" style="color: var(--accent);">满配月收入</span>
+                    <div class="data-value-wrap"><span class="data-value" id="monthlyRevenue"
+                            style="color: var(--accent);">0</span><span class="metric-unit">元</span></div>
+                </div>
+            </div>
+        </main>
+
+        <div class="bottom-nav">
+            <a href="input.html" class="nav-btn nav-btn-back">返回修改</a>
+            <button onclick="goToCashflow()" class="nav-btn nav-btn-next"
+                style="border:none; cursor:pointer;">查看现金流预算</button>
+        </div>
+    </div>
+
+    <script src="../model1/js/ai-loader.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        function goToCashflow() {
+            if (typeof AILoader !== 'undefined') {
+                AILoader.show('cashflow', () => {
+                    window.location.href = 'cashflow.html';
+                });
+            } else {
+                window.location.href = 'cashflow.html';
+            }
+        }
+        window.onload = function () {
+            const type = localStorage.getItem('model3_type') || 'dance';
+            const inputs = JSON.parse(localStorage.getItem('model3_inputs') || '{}');
+
+            if (!inputs.lessonPrice) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const results = CalculationEngine3.calculate(type, inputs);
+
+            // Render results
+            for (let key in results) {
+                const el = document.getElementById(key);
+                if (el) {
+                    if (key === 'maxDiscount') {
+                        el.innerText = (results[key] * 100).toFixed(1);
+                    } else if (typeof results[key] === 'number') {
+                        el.innerText = results[key].toLocaleString(undefined, { maximumFractionDigits: 0 });
+                    }
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>

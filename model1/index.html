@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>舞蹈机构财务模型 V1.1</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 40%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .group-title {
+            border-left: 3px solid var(--accent);
+            padding-left: 10px;
+            margin-left: -4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Background Elements -->
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="../index.html"
+                        style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; backdrop-filter: blur(10px);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1>核心参数录入</h1>
+                    </div>
+                </div>
+                <button type="button" id="demoFillBtn"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 11px; backdrop-filter: blur(10px); white-space: nowrap;">不会使用？</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <form id="financeForm" class="glass-panel">
+
+                <section class="input-group">
+                    <h2 class="group-title">场地与固定成本</h2>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="teachingArea">教学面积 (m²)</label> <!-- E3 -->
+                            <input type="number" id="teachingArea" name="teachingArea" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="classroomCount">教室数量 (间)</label> <!-- C4 -->
+                            <input type="number" id="classroomCount" name="classroomCount" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label for="rentUnitPrice">目前租金单价 (元/m²)</label> <!-- C9 -->
+                        <input type="number" id="rentUnitPrice" name="rentUnitPrice" placeholder="请输入"
+                            inputmode="decimal">
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label for="fixedCost">固定成本（含固定人力） (元/月)</label> <!-- C3 -->
+                        <input type="number" id="fixedCost" name="fixedCost" placeholder="请输入" inputmode="numeric">
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label for="fullTimeCost">全职基础成本（含社保） (元/月)</label> <!-- C7 -->
+                        <input type="number" id="fullTimeCost" name="fullTimeCost" placeholder="请输入"
+                            inputmode="numeric">
+                    </div>
+                </section>
+
+                <section class="input-group">
+                    <h2 class="group-title">课程营收参数</h2>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="coursePrice">课单价 (元)</label> <!-- E4 -->
+                            <input type="number" id="coursePrice" name="coursePrice" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="packageHours">套餐课时量</label> <!-- C5 -->
+                            <input type="number" id="packageHours" name="packageHours" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="weeklyHours">每周上课课时</label> <!-- C10 -->
+                            <input type="number" id="weeklyHours" name="weeklyHours" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="giftHours">赠送课时</label> <!-- C6 -->
+                            <input type="number" id="giftHours" name="giftHours" placeholder="请输入" inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="avgCourseFee">平均课时费 (元)</label> <!-- E5 -->
+                            <input type="number" id="avgCourseFee" name="avgCourseFee" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="commissionRate">提成推广比例 (%)</label> <!-- E6 -->
+                            <input type="number" id="commissionRate" name="commissionRate" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="input-group">
+                    <h2 class="group-title">运营承载指标</h2>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="currentStudents">目前学员总量 (人)</label> <!-- C8 -->
+                            <input type="number" id="currentStudents" name="currentStudents" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="targetProfitRate">目标利润率 (%)</label> <!-- C11 -->
+                            <input type="number" id="targetProfitRate" name="targetProfitRate" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="maxClassSize">满班配置人数</label> <!-- E8 -->
+                            <input type="number" id="maxClassSize" name="maxClassSize" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="avgClassSize">平均班级配置人数</label> <!-- E7 -->
+                            <input type="number" id="avgClassSize" name="avgClassSize" placeholder="请输入"
+                                inputmode="decimal">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="input-wrapper half">
+                            <label for="maxWeeklyPeriods">教室周课时段利用量</label> <!-- E9 -->
+                            <input type="number" id="maxWeeklyPeriods" name="maxWeeklyPeriods" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                        <div class="input-wrapper half">
+                            <label for="teacherCapacity">目前教师带班承载量</label> <!-- E11 -->
+                            <input type="number" id="teacherCapacity" name="teacherCapacity" placeholder="请输入"
+                                inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label for="maxTeacherCapacity">教师带班最大承载量</label> <!-- E10 -->
+                        <input type="number" id="maxTeacherCapacity" name="maxTeacherCapacity" placeholder="请输入"
+                            inputmode="numeric">
+                    </div>
+                </section>
+            </form>
+        </main>
+
+        <div class="action-bar">
+            <button type="button" id="nextBtn" class="primary-btn">
+                大模型财务核算
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+
+    </div>
+    <script src="js/ai-loader.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

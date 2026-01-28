@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>年度预算统计 - 艺术培训模拟</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-loader.css">
+    <style>
+        .budget-container {
+            padding-bottom: 40px;
+        }
+
+        /* 横向滚动表格样式 */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 24px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 11px;
+            color: #fff;
+            min-width: 1200px;
+            /* 确保12个月能拉开 */
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+            color: var(--accent);
+            position: sticky;
+            top: 0;
+        }
+
+        /* 班级名称列固定 */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background: #1a1a1a;
+            z-index: 10;
+            text-align: left;
+            padding-left: 16px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100px;
+        }
+
+        .row-type {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .highlight-month {
+            background: rgba(0, 206, 201, 0.05);
+        }
+
+        .total-col {
+            background: rgba(255, 255, 255, 0.08);
+            font-weight: 800;
+        }
+
+        .revenue-row td {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .existing-row td {
+            color: #fff;
+        }
+
+        .planned-row td {
+            color: var(--secondary);
+        }
+
+        .class-group {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .month-header {
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Tab Navigation Styles */
+        .tabs-nav {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            padding: 8px 4px;
+            background: var(--bg-light);
+            /* Matching container background */
+            border-radius: 0 0 12px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            /* Higher than sticky table cols/headers */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            /* Added slight bg for inactive */
+            border: none;
+            padding: 8px 2px;
+            border-radius: 8px;
+            color: #aaa;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 18px !important;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 35%, var(--accent) 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent;
+            padding: 0;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .action-bar {
+            padding: 20px;
+            background: linear-gradient(to top, var(--bg-light) 80%, transparent);
+            position: relative;
+            z-index: 10;
+        }
+
+        .exit-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .exit-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+
+        <header class="header">
+            <div class="status-bar-placeholder"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="optimization.html"
+                    style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>年度经营预算统计</h1>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="budget-container">
+
+                <!-- Tab Navigation -->
+                <div class="tabs-nav">
+                    <button class="tab-btn active" onclick="switchTab('sales')">销售预算</button>
+                    <button class="tab-btn" onclick="switchTab('consumption')">课消预算</button>
+                    <button class="tab-btn" onclick="switchTab('cash-target')">资金预算(目标)</button>
+                    <button class="tab-btn" onclick="switchTab('cash-current')">资金预算(目前)</button>
+                </div>
+
+                <!-- Tab 1: Sales Budget -->
+                <div id="tab-sales" class="tab-content active">
+                    <div class="section-title">
+                        <span
+                            style="background: var(--accent); color: #000; width: 4px; height: 16px; border-radius: 2px;"></span>
+                        销售预算表
+                    </div>
+                    <div class="table-responsive">
+                        <table id="sales-table">
+                            <thead>
+                                <tr class="header-months">
+                                    <th class="sticky-col">班级 / 指标</th>
+                                </tr>
+                            </thead>
+                            <tbody class="budget-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Consumption Budget -->
+                <div id="tab-consumption" class="tab-content">
+                    <div class="section-title">
+                        <span
+                            style="background: var(--secondary); color: #fff; width: 4px; height: 16px; border-radius: 2px;"></span>
+                        课消预算表
+                    </div>
+                    <div class="table-responsive">
+                        <table id="consumption-table">
+                            <thead>
+                                <tr class="header-months">
+                                    <th class="sticky-col">班级 / 指标</th>
+                                </tr>
+                            </thead>
+                            <tbody class="budget-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Cash Budget (Target) -->
+                <div id="tab-cash-target" class="tab-content">
+                    <div class="section-title">
+                        <span
+                            style="background: #ffa600; color: #000; width: 4px; height: 16px; border-radius: 2px;"></span>
+                        资金预算 (未达到目标利润率)
+                    </div>
+                    <div class="table-responsive">
+                        <table id="cash-table">
+                            <thead>
+                                <tr class="header-months">
+                                    <th class="sticky-col">财务科目 / 指标</th>
+                                </tr>
+                            </thead>
+                            <tbody class="budget-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Cash Budget (Current) -->
+                <div id="tab-cash-current" class="tab-content">
+                    <div class="section-title">
+                        <span
+                            style="background: #00cec9; color: #000; width: 4px; height: 16px; border-radius: 2px;"></span>
+                        资金预算 (目前经营配置下满班)
+                    </div>
+                    <div class="table-responsive">
+                        <table id="cash-current-table">
+                            <thead>
+                                <tr class="header-months">
+                                    <th class="sticky-col">财务科目 / 指标</th>
+                                </tr>
+                            </thead>
+                            <tbody class="budget-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <div class="action-bar">
+            <a href="../index.html" class="exit-btn">
+                返回模型大厅
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <script src="js/ai-loader.js"></script>
+    <script src="js/data-base.js"></script>
+    <script src="js/calculation.js"></script>
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Remove active class from all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Add active class to selected content
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const salesData = CalculationEngine.calculateAnnualBudget();
+            const consumptionData = CalculationEngine.calculateConsumptionBudget();
+            const cashData = CalculationEngine.calculateCashBudget();
+            const cashFullData = CalculationEngine.calculateFullCapacityCashBudget();
+
+            // Helper function to render a budget table
+            const renderBudget = (tableId, data, type = 'class') => {
+                const table = document.getElementById(tableId);
+                const headerRow = table.querySelector('.header-months');
+                const tableBody = table.querySelector('.budget-body');
+
+                // 1. Render Header Months
+                for (let i = 1; i <= 12; i++) {
+                    const th = document.createElement('th');
+                    th.className = 'month-header';
+                    th.textContent = i + '月';
+                    headerRow.appendChild(th);
+                }
+                const thTotal = document.createElement('th');
+                thTotal.className = 'total-col';
+                thTotal.textContent = '年度合计';
+                headerRow.appendChild(thTotal);
+
+                // 2. Render Data
+                if (type === 'class') {
+                    data.forEach(item => {
+                        // Existing Row
+                        const rowE = document.createElement('tr');
+                        rowE.className = 'existing-row';
+                        let htmlE = `<td class="sticky-col"><strong>${item.className}</strong><div class="row-type">现有生量</div></td>`;
+                        item.monthlyValues.forEach(m => {
+                            htmlE += `<td>${m.existing}</td>`;
+                        });
+                        htmlE += `<td class="total-col">${item.totalExisting}</td>`;
+                        rowE.innerHTML = htmlE;
+                        tableBody.appendChild(rowE);
+
+                        // Planned Row
+                        const rowP = document.createElement('tr');
+                        rowP.className = 'planned-row';
+                        let htmlP = `<td class="sticky-col"><div class="row-type" style="margin-left:0">计划招生</div></td>`;
+                        item.monthlyValues.forEach(m => {
+                            htmlP += `<td>${m.planned > 0 ? '+' : ''}${m.planned}</td>`;
+                        });
+                        htmlP += `<td class="total-col">${item.totalPlanned}</td>`;
+                        rowP.innerHTML = htmlP;
+                        tableBody.appendChild(rowP);
+
+                        // Revenue Row
+                        const rowR = document.createElement('tr');
+                        rowR.className = 'revenue-row class-group';
+                        let htmlR = `<td class="sticky-col"><div class="row-type" style="margin-left:0">${tableId.includes('sales') ? '预计业绩' : '课消收入'}</div></td>`;
+                        item.monthlyValues.forEach(m => {
+                            htmlR += `<td>${m.revenue > 0 ? Math.round(m.revenue).toLocaleString() : '-'}</td>`;
+                        });
+                        htmlR += `<td class="total-col">${Math.round(item.totalRevenue).toLocaleString()}</td>`;
+                        rowR.innerHTML = htmlR;
+                        tableBody.appendChild(rowR);
+                    });
+                } else {
+                    // Summary type (Cash Budget / Financial Rows)
+                    data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        if (row.isSummary) tr.style.background = 'rgba(255,255,255,0.03)';
+                        if (row.highlight) tr.style.borderTop = '1px solid var(--accent)';
+
+                        let html = `<td class="sticky-col" style="${row.isSummary ? 'font-weight:700;' : ''}">${row.label}</td>`;
+                        row.data.forEach(val => {
+                            const valStr = val !== 0 ? Math.round(val).toLocaleString() : '-';
+                            html += `<td style="${row.highlight && val > 0 ? 'color:var(--accent); font-weight:800;' : ''}">${valStr}</td>`;
+                        });
+                        html += `<td class="total-col" style="${row.isSummary ? 'color:var(--accent);' : ''}">${Math.round(row.total).toLocaleString()}</td>`;
+                        tr.innerHTML = html;
+                        tableBody.appendChild(tr);
+                    });
+                }
+            };
+
+            renderBudget('sales-table', salesData);
+            renderBudget('consumption-table', consumptionData);
+            renderBudget('cash-table', cashData, 'summary');
+            renderBudget('cash-current-table', cashFullData, 'summary');
+        });
+    </script>
+</body>
+
+</html>
